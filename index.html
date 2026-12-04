@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toetsanalyse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">Leerlinganalyse</p>
+      <h1>Toetsanalyse</h1>
+      <p class="intro">Voer vragen en punten in, voeg leerlingen toe en vergelijk hun prestaties per vraagtype.</p>
+    </header>
+
+    <section class="card">
+      <h2>1. Vragen</h2>
+      <form id="question-form" class="question-form">
+        <label>Vragetype
+          <input id="question-type" type="text" placeholder="Bijvoorbeeld: Rekenen" required>
+        </label>
+        <label>Maximaal punten
+          <input id="question-points" type="number" min="0.01" step="0.01" required>
+        </label>
+        <button type="submit" class="primary">Vraag toevoegen</button>
+      </form>
+      <div id="question-list" class="question-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Leerlingen</h2>
+      <form id="student-form" class="student-form">
+        <label>Naam leerling
+          <input id="student-name" type="text" placeholder="Naam" required>
+        </label>
+        <button type="submit" class="secondary">Leerling toevoegen</button>
+      </form>
+      <div id="student-list" class="student-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <h2>3. Resultaten</h2>
+        <button id="clear-button" class="danger" type="button">Alles wissen</button>
+      </div>
+      <div id="results" class="results">
+        <p class="empty">Voeg eerst vragen en leerlingen toe.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
