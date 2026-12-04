@@ -39,6 +39,14 @@ function formatNumber(value) {
   return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
 }
 
+function normalizedUsername(value) {
+  return value.trim().toLowerCase();
+}
+
+function usernameExists(username) {
+  return state.users.some((user) => normalizedUsername(user.username) === normalizedUsername(username));
+}
+
 function getClass(classId = activeClassId) {
   return state.classes.find((item) => item.id === classId && item.teacherId === currentUser?.id);
 }
@@ -95,28 +103,51 @@ function showMessage(selector, message, isError = false) {
   element.classList.toggle("error", isError);
 }
 
+function registerAccount({ name, username, password, role }) {
+  if (usernameExists(username)) return false;
+  const user = { id: id(), name, username: username.trim(), password, role };
+  if (role === "student") {
+    user.classId = null;
+    user.scores = {};
+  }
+  state.users.push(user);
+  saveState();
+  return true;
+}
+
 $("#register-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const name = $("#register-name").value.trim();
-  const username = $("#register-username").value.trim().toLowerCase();
+  const username = $("#register-username").value.trim();
   const password = $("#register-password").value;
-  if (state.users.some((user) => user.username.toLowerCase() === username)) {
+  if (!registerAccount({ name, username, password, role: "teacher" })) {
     showMessage("#register-message", "Deze gebruikersnaam is al in gebruik.", true);
     return;
   }
-  currentUser = { id: id(), name, username, password, role: "teacher" };
-  state.users.push(currentUser);
-  saveState();
+  currentUser = state.users.find((user) => normalizedUsername(user.username) === normalizedUsername(username));
   sessionStorage.setItem(SESSION_KEY, currentUser.id);
   $("#register-form").reset();
   showApp();
 });
 
+$("#student-register-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = $("#student-register-name").value.trim();
+  const username = $("#student-register-username").value.trim();
+  const password = $("#student-register-password").value;
+  if (!registerAccount({ name, username, password, role: "student" })) {
+    showMessage("#student-register-message", "Deze gebruikersnaam is al in gebruik.", true);
+    return;
+  }
+  $("#student-register-form").reset();
+  showMessage("#student-register-message", "Account aangemaakt. Je kunt nu inloggen.");
+});
+
 $("#login-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  const username = $("#login-username").value.trim().toLowerCase();
+  const username = normalizedUsername($("#login-username").value);
   const password = $("#login-password").value;
-  const user = state.users.find((item) => item.username.toLowerCase() === username && item.password === password);
+  const user = state.users.find((item) => normalizedUsername(item.username) === username && item.password === password);
   if (!user) {
     showMessage("#login-message", "Gebruikersnaam of wachtwoord is niet juist.", true);
     return;
@@ -218,26 +249,30 @@ $("#question-list").addEventListener("click", (event) => {
   renderClassWorkspace();
 });
 
-$("#students-form").addEventListener("submit", (event) => {
+$("#add-student-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const classroom = getClass();
-  if (!classroom) return;
-  const names = $("#student-names").value.split(/\r?\n/).map((name) => name.trim()).filter(Boolean);
-  const credentials = [];
-  names.forEach((name) => {
-    const base = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.|\.$/g, "") || "leerling";
-    let username = `${base}.${Math.random().toString(36).slice(2, 6)}`;
-    while (state.users.some((user) => user.username === username)) username = `${base}.${Math.random().toString(36).slice(2, 6)}`;
-    const password = Math.random().toString(36).slice(2, 8);
-    const student = { id: id(), name, username, password, role: "student", classId: classroom.id, scores: {} };
-    state.users.push(student);
-    classroom.students.push(student.id);
-    credentials.push({ name, username, password });
-  });
+  const username = normalizedUsername($("#add-student-username").value);
+  if (!classroom || !username) return;
+  const student = state.users.find((user) => normalizedUsername(user.username) === username && user.role === "student");
+  if (!student) {
+    showMessage("#add-student-message", "Geen bestaand leerlingaccount met deze gebruikersnaam gevonden.", true);
+    return;
+  }
+  if (classroom.students.includes(student.id)) {
+    showMessage("#add-student-message", "Deze leerling zit al in deze klas.", true);
+    return;
+  }
+  if (student.classId && student.classId !== classroom.id) {
+    showMessage("#add-student-message", "Deze leerling is al gekoppeld aan een andere klas.", true);
+    return;
+  }
+  student.classId = classroom.id;
+  student.scores ||= {};
+  classroom.students.push(student.id);
   saveState();
-  $("#student-names").value = "";
-  $("#new-credentials").hidden = false;
-  $("#new-credentials").innerHTML = `<strong>Nieuwe inloggegevens — deel deze veilig met de leerlingen</strong><div class="credential-table">${credentials.map((item) => `<div>${escapeHtml(item.name)}</div><code>${escapeHtml(item.username)}</code><code>${escapeHtml(item.password)}</code>`).join("")}</div>`;
+  $("#add-student-form").reset();
+  showMessage("#add-student-message", `${student.name} is toegevoegd aan ${classroom.name}.`);
   renderClassWorkspace();
 });
 
@@ -260,7 +295,7 @@ function renderClassWorkspace() {
         <label class="score-field"><span>Vraag ${index + 1} · ${escapeHtml(question.type)} (max. ${formatNumber(question.maxPoints)})</span>
           <input type="number" min="0" max="${question.maxPoints}" step="0.01" value="${student.scores[question.id] ?? ""}" placeholder="0"
             data-student-id="${student.id}" data-question-id="${question.id}" class="score-input"></label>`).join("")}</div>` : '<p class="empty">Voeg eerst vragen toe.</p>'}
-    </article>`).join("") : '<p class="empty">Voeg leerlingen toe aan deze klas.</p>';
+    </article>`).join("") : '<p class="empty">Voeg een bestaand leerlingaccount toe aan deze klas.</p>';
 
   $("#student-list").querySelectorAll(".score-input").forEach((input) => input.addEventListener("change", () => {
     const student = getStudentUser(input.dataset.studentId);
@@ -276,10 +311,15 @@ function renderClassWorkspace() {
     const button = event.target.closest("[data-remove-student]");
     if (!button) return;
     const studentId = button.dataset.removeStudent;
+    const student = getStudentUser(studentId);
     classroom.students = classroom.students.filter((item) => item !== studentId);
-    state.users = state.users.filter((user) => user.id !== studentId);
+    if (student) {
+      student.classId = null;
+      student.scores = {};
+    }
     saveState();
     renderClassWorkspace();
+    renderTeacher();
   };
   renderClassResults(classroom, students);
 }
@@ -297,7 +337,7 @@ function renderClassResults(classroom, students) {
 function renderStudent() {
   const classroom = state.classes.find((item) => item.id === currentUser.classId);
   if (!classroom) {
-    $("#student-class-name").textContent = "Je account is nog niet aan een klas gekoppeld. Vraag je docent om hulp.";
+    $("#student-class-name").textContent = "Je account is nog niet aan een klas gekoppeld. Vraag je docent om je gebruikersnaam aan een klas toe te voegen.";
     $("#student-grade").innerHTML = "";
     $("#student-results").innerHTML = "";
     return;
@@ -309,12 +349,6 @@ function renderStudent() {
     : '<p class="empty">Je cijfer verschijnt zodra je docent alle scores heeft ingevoerd.</p>';
   renderTypeResults(classroom, currentUser.scores || {}, $("#student-results"));
 }
-
-$("#teacher-view").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-remove-student]");
-  if (!button) return;
-  // Student removal is handled by the class workspace's delegated listener.
-});
 
 const savedUserId = sessionStorage.getItem(SESSION_KEY);
 currentUser = state.users.find((user) => user.id === savedUserId) || null;

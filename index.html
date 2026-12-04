@@ -36,8 +36,18 @@
           <label>Naam<input id="register-name" autocomplete="name" required></label>
           <label>Gebruikersnaam<input id="register-username" autocomplete="username" required></label>
           <label>Wachtwoord<input id="register-password" type="password" minlength="4" autocomplete="new-password" required></label>
-          <button type="submit" class="secondary">Account aanmaken</button>
+          <button type="submit" class="secondary">Docentaccount aanmaken</button>
           <p id="register-message" class="form-message" role="status"></p>
+        </form>
+      </section>
+      <section class="card">
+        <h2>Leerlingaccount aanmaken</h2>
+        <form id="student-register-form" class="form-stack">
+          <label>Naam<input id="student-register-name" autocomplete="name" required></label>
+          <label>Gebruikersnaam<input id="student-register-username" autocomplete="username" required></label>
+          <label>Wachtwoord<input id="student-register-password" type="password" minlength="4" autocomplete="new-password" required></label>
+          <button type="submit" class="secondary">Leerlingaccount aanmaken</button>
+          <p id="student-register-message" class="form-message" role="status"></p>
         </form>
       </section>
       <p class="notice">Dit is een lokale demonstratie: accounts en cijfers worden alleen in deze browser opgeslagen. Gebruik hier geen echte of gevoelige wachtwoorden.</p>
@@ -79,13 +89,13 @@
           <div id="question-list" class="question-list"></div>
         </div>
         <div class="subsection">
-          <h3>Leerlingen aan deze klas toevoegen</h3>
-          <p class="muted">Vul één naam per regel in. Voor elke leerling wordt een account aangemaakt; bewaar de getoonde inloggegevens om met de leerling te delen.</p>
-          <form id="students-form" class="form-stack">
-            <label>Leerlingnamen<textarea id="student-names" rows="4" placeholder="Sam de Vries&#10;Alex Jansen" required></textarea></label>
-            <button type="submit" class="secondary">Leerlingen toevoegen</button>
+          <h3>Bestaand leerlingaccount aan deze klas toevoegen</h3>
+          <p class="muted">Leerlingen maken eerst zelf een account aan. Voeg ze daarna toe met hun gebruikersnaam. Accounts worden hier niet aangemaakt.</p>
+          <form id="add-student-form" class="inline-form">
+            <label>Gebruikersnaam leerling<input id="add-student-username" autocomplete="off" placeholder="Gebruikersnaam" required></label>
+            <button type="submit" class="secondary">Account aan klas toevoegen</button>
           </form>
-          <div id="new-credentials" class="credentials" hidden></div>
+          <p id="add-student-message" class="form-message" role="status"></p>
         </div>
         <div class="subsection">
           <h3>Leerlingen en scores</h3>

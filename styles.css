@@ -52,10 +52,6 @@ button { border: 0; border-radius: 8px; padding: 11px 16px; font: inherit; font-
 .grade-panel { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; color: var(--muted); }
 .grade-number { font-size: 48px; color: var(--success); font-weight: 800; }
 .grade-panel small { flex-basis: 100%; }
-.credentials { margin-top: 14px; padding: 14px; border-radius: 10px; background: #f0f8f4; overflow-x: auto; }
-.credentials > strong { display: block; margin-bottom: 10px; }
-.credential-table { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 12px; }
-.credential-table code { background: white; padding: 4px; border-radius: 4px; }
 @media (max-width: 700px) {
   .container { width: min(100% - 20px, 1000px); margin-top: 20px; }
   h1 { font-size: 34px; } .card { padding: 18px; }
