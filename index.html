@@ -8,48 +8,108 @@
 </head>
 <body>
   <main class="container">
-    <header>
-      <p class="eyebrow">Leerlinganalyse</p>
-      <h1>Toetsanalyse</h1>
-      <p class="intro">Voer vragen en punten in, voeg leerlingen toe en vergelijk hun prestaties per vraagtype.</p>
+    <header class="site-header">
+      <div>
+        <p class="eyebrow">Leerlinganalyse</p>
+        <h1>Toetsanalyse</h1>
+        <p class="intro">Bekijk toetsresultaten per vraagtype en houd cijfers overzichtelijk bij.</p>
+      </div>
+      <div id="session-actions" class="session-actions" hidden>
+        <span id="current-user"></span>
+        <button id="logout-button" type="button" class="secondary">Uitloggen</button>
+      </div>
     </header>
 
-    <section class="card">
-      <h2>1. Vragen</h2>
-      <form id="question-form" class="question-form">
-        <label>Vragetype
-          <input id="question-type" type="text" placeholder="Bijvoorbeeld: Rekenen" required>
-        </label>
-        <label>Maximaal punten
-          <input id="question-points" type="number" min="0.01" step="0.01" required>
-        </label>
-        <button type="submit" class="primary">Vraag toevoegen</button>
-      </form>
-      <div id="question-list" class="question-list"></div>
+    <section id="auth-view" class="auth-layout">
+      <section class="card">
+        <h2>Inloggen</h2>
+        <form id="login-form" class="form-stack">
+          <label>Gebruikersnaam<input id="login-username" autocomplete="username" required></label>
+          <label>Wachtwoord<input id="login-password" type="password" autocomplete="current-password" required></label>
+          <button type="submit" class="primary">Inloggen</button>
+          <p id="login-message" class="form-message" role="status"></p>
+        </form>
+      </section>
+      <section class="card">
+        <h2>Docentaccount aanmaken</h2>
+        <form id="register-form" class="form-stack">
+          <label>Naam<input id="register-name" autocomplete="name" required></label>
+          <label>Gebruikersnaam<input id="register-username" autocomplete="username" required></label>
+          <label>Wachtwoord<input id="register-password" type="password" minlength="4" autocomplete="new-password" required></label>
+          <button type="submit" class="secondary">Account aanmaken</button>
+          <p id="register-message" class="form-message" role="status"></p>
+        </form>
+      </section>
+      <p class="notice">Dit is een lokale demonstratie: accounts en cijfers worden alleen in deze browser opgeslagen. Gebruik hier geen echte of gevoelige wachtwoorden.</p>
     </section>
 
-    <section class="card">
-      <h2>2. Leerlingen</h2>
-      <form id="student-form" class="student-form">
-        <label>Naam leerling
-          <input id="student-name" type="text" placeholder="Naam" required>
-        </label>
-        <button type="submit" class="secondary">Leerling toevoegen</button>
-      </form>
-      <div id="student-list" class="student-list"></div>
+    <section id="teacher-view" hidden>
+      <section class="card">
+        <h2>Klas aanmaken</h2>
+        <form id="class-form" class="inline-form">
+          <label>Klasnaam<input id="class-name" placeholder="Bijvoorbeeld 2A" required></label>
+          <button type="submit" class="primary">Klas toevoegen</button>
+        </form>
+      </section>
+      <section class="card">
+        <div class="section-heading"><h2>Mijn klassen</h2></div>
+        <div id="teacher-classes" class="class-list"></div>
+      </section>
+      <section id="class-workspace" class="card" hidden>
+        <div class="section-heading">
+          <div><p class="eyebrow">Geselecteerde klas</p><h2 id="workspace-title"></h2></div>
+          <button id="close-class-button" type="button" class="secondary">Terug naar klassen</button>
+        </div>
+        <div class="subsection">
+          <h3>Cijferberekening</h3>
+          <p class="muted">Cijfer = behaalde punten ÷ maximale punten × vermenigvuldiger + startcijfer.</p>
+          <form id="grade-settings-form" class="inline-form settings-form">
+            <label>Vermenigvuldiger<input id="grade-multiplier" type="number" step="0.1" required></label>
+            <label>Startcijfer<input id="grade-base" type="number" step="0.1" required></label>
+            <button type="submit" class="secondary">Berekening opslaan</button>
+          </form>
+        </div>
+        <div class="subsection">
+          <h3>Vragen en punten</h3>
+          <form id="question-form" class="inline-form question-form">
+            <label>Vraagtype<input id="question-type" placeholder="Bijvoorbeeld: Rekenen" required></label>
+            <label>Maximale punten<input id="question-points" type="number" min="0.01" step="0.01" required></label>
+            <button type="submit" class="primary">Vraag toevoegen</button>
+          </form>
+          <div id="question-list" class="question-list"></div>
+        </div>
+        <div class="subsection">
+          <h3>Leerlingen aan deze klas toevoegen</h3>
+          <p class="muted">Vul één naam per regel in. Voor elke leerling wordt een account aangemaakt; bewaar de getoonde inloggegevens om met de leerling te delen.</p>
+          <form id="students-form" class="form-stack">
+            <label>Leerlingnamen<textarea id="student-names" rows="4" placeholder="Sam de Vries&#10;Alex Jansen" required></textarea></label>
+            <button type="submit" class="secondary">Leerlingen toevoegen</button>
+          </form>
+          <div id="new-credentials" class="credentials" hidden></div>
+        </div>
+        <div class="subsection">
+          <h3>Leerlingen en scores</h3>
+          <div id="student-list" class="student-list"></div>
+        </div>
+        <div class="subsection">
+          <h3>Resultaten</h3>
+          <div id="teacher-results" class="results"></div>
+        </div>
+      </section>
     </section>
 
-    <section class="card">
-      <div class="section-heading">
-        <h2>3. Resultaten</h2>
-        <button id="clear-button" class="danger" type="button">Alles wissen</button>
-      </div>
-      <div id="results" class="results">
-        <p class="empty">Voeg eerst vragen en leerlingen toe.</p>
-      </div>
+    <section id="student-view" hidden>
+      <section class="card">
+        <h2>Mijn resultaten</h2>
+        <p id="student-class-name" class="muted"></p>
+        <div id="student-grade" class="grade-panel"></div>
+      </section>
+      <section class="card">
+        <h2>Resultaten per vraagtype</h2>
+        <div id="student-results" class="results"></div>
+      </section>
     </section>
   </main>
-
   <script src="app.js"></script>
 </body>
 </html>
